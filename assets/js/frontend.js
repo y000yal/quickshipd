@@ -177,7 +177,14 @@
 
 	// Classic cart replaces its totals over AJAX, possibly adding the first countdown.
 	function initClassicCart() {
-		if ( window.jQuery ) jQuery( document.body ).on( 'updated_cart_totals updated_wc_div', startCountdown );
+		if ( !window.jQuery ) return;
+		jQuery( document.body ).on( 'updated_cart_totals updated_wc_div', startCountdown );
+		// Switching shipping redraws only the totals, leaving item dates stale.
+		jQuery( document.body ).on( 'updated_shipping_method', function () {
+			if ( document.querySelector( '.woocommerce-cart-form .quickshipd-item-date' ) ) {
+				jQuery( document.body ).trigger( 'wc_update_cart' );
+			}
+		} );
 	}
 
 	function initCheckoutSkeleton() {
