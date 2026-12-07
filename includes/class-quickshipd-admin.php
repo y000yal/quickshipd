@@ -220,7 +220,7 @@ class QuickShipD_Admin {
 			array(
 				'id'      => 'quickshipd_show_countdown',
 				'default' => 'yes',
-				'tooltip' => __( 'Shows an "Order within Xh Ym" countdown timer on product pages to encourage urgency', 'quickshipd' ),
+				'tooltip' => __( 'Shows an "Order within Xh Ym" countdown timer on product pages and checkout to encourage urgency', 'quickshipd' ),
 			)
 		);
 

@@ -7,7 +7,7 @@ Requires PHP: 7.4
 Requires Plugins: woocommerce
 WC requires at least: 7.0.2
 WC tested up to: 10.9.4
-Stable tag: 1.0.9
+Stable tag: 1.0.10
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
  
@@ -207,7 +207,7 @@ Yes. Go to **WooCommerce → QuickShipD → Display → Orders & Emails**. Turn 
  
 = Does QuickShipD work with WooCommerce Blocks (block-based checkout)? =
  
-Yes — QuickShipD does not break the block-based checkout. Full block checkout integration (rendering the estimate inside the block) is on the roadmap for v1.1.
+Yes. The delivery estimate and countdown appear in the order summary of both the Cart and Checkout blocks, and update when the shipping method or address changes.
  
 = Does it slow down my store? =
  
@@ -278,6 +278,11 @@ The plugin uses WordPress's `date_i18n()` function, so day and month names are a
  
 == Changelog ==
  
+= 1.0.10  - 07/12/2026 =
+* Feature - Order countdown and delivery estimate in the cart and checkout summary, for both block and classic layouts.
+* Tweak   - Per-item delivery date is hidden in cart and checkout when every item shares the same date.
+* Tweak   - Loading placeholder in the block summary while the shipping method or address updates.
+
 = 1.0.9   - 20/11/2026 =
 * Fix     - Per-product minimum and maximum delivery days ignored on variable products.
 * Feature - Abilities API support so AI assistants and MCP clients can read estimates and manage settings.
@@ -346,6 +351,9 @@ The plugin uses WordPress's `date_i18n()` function, so day and month names are a
  
 == Upgrade Notice ==
  
+= 1.0.10 =
+Adds the order countdown to the cart and checkout, including block layouts. It follows your existing countdown, cart and checkout settings.
+
 = 1.0.9 =
 Fixes per-product delivery days being ignored on variable products. Adds AI abilities for WordPress 6.9+. Recommended for all users.
 

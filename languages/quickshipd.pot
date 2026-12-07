@@ -2,14 +2,14 @@
 # This file is distributed under the GPL v3 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: QuickShipD — Estimated Delivery Date for WooCommerce 1.0.9\n"
+"Project-Id-Version: QuickShipD — Estimated Delivery Date for WooCommerce 1.0.10\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/quickshipd\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-20T03:31:43+00:00\n"
+"POT-Creation-Date: 2026-12-07T08:10:54+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: quickshipd\n"
@@ -223,7 +223,7 @@ msgid "Show countdown timer"
 msgstr ""
 
 #: includes/class-quickshipd-admin.php:223
-msgid "Shows an \"Order within Xh Ym\" countdown timer on product pages to encourage urgency"
+msgid "Shows an \"Order within Xh Ym\" countdown timer on product pages and checkout to encourage urgency"
 msgstr ""
 
 #: includes/class-quickshipd-admin.php:229
@@ -497,17 +497,17 @@ msgid "Reset all settings to their default values?"
 msgstr ""
 
 #: includes/class-quickshipd-admin.php:963
-#: includes/class-quickshipd-display.php:608
+#: includes/class-quickshipd-display.php:697
 msgid "Get it as soon as {date}"
 msgstr ""
 
 #: includes/class-quickshipd-admin.php:964
-#: includes/class-quickshipd-display.php:644
+#: includes/class-quickshipd-display.php:733
 msgid "Order within {countdown} to get it as soon as {date}"
 msgstr ""
 
 #: includes/class-quickshipd-admin.php:965
-#: includes/class-quickshipd-display.php:661
+#: includes/class-quickshipd-display.php:750
 msgid "With the fastest shipping option."
 msgstr ""
 
@@ -597,23 +597,23 @@ msgstr ""
 msgid "Override the global maximum. Leave blank to use global."
 msgstr ""
 
-#: includes/class-quickshipd-display.php:319
-#: includes/class-quickshipd-display.php:373
-#: includes/class-quickshipd-display.php:496
+#: includes/class-quickshipd-display.php:331
+#: includes/class-quickshipd-display.php:385
+#: includes/class-quickshipd-display.php:508
 msgid "Est. Delivery"
 msgstr ""
 
 #. translators: 1: email name, 2: who receives it
-#: includes/class-quickshipd-display.php:428
+#: includes/class-quickshipd-display.php:440
 #, php-format
 msgid "%1$s (%2$s)"
 msgstr ""
 
-#: includes/class-quickshipd-display.php:430
+#: includes/class-quickshipd-display.php:442
 msgid "to customer"
 msgstr ""
 
-#: includes/class-quickshipd-display.php:430
+#: includes/class-quickshipd-display.php:442
 msgid "to admin"
 msgstr ""
 

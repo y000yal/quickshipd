@@ -68,6 +68,18 @@ class QuickShipD_Display {
 		// Checkout order review.
 		if ( 'yes' === get_option( 'quickshipd_show_checkout', 'yes' ) ) {
 			add_action( 'woocommerce_review_order_before_shipping', array( $this, 'render_checkout' ) );
+			add_action( 'woocommerce_blocks_enqueue_checkout_block_scripts_after', array( $this, 'enqueue_block_summary' ) );
+		}
+
+		// Cart totals: the same whole-order estimate as checkout.
+		if ( 'yes' === get_option( 'quickshipd_show_cart', 'yes' ) ) {
+			add_action( 'woocommerce_cart_totals_before_order_total', array( $this, 'render_checkout' ) );
+			add_action( 'woocommerce_blocks_enqueue_cart_block_scripts_after', array( $this, 'enqueue_block_summary' ) );
+		}
+
+		// Store API data feeding both block summaries.
+		if ( 'yes' === get_option( 'quickshipd_show_checkout', 'yes' ) || 'yes' === get_option( 'quickshipd_show_cart', 'yes' ) ) {
+			add_action( 'init', array( $this, 'register_block_data' ) );
 		}
 
 		// Persist the estimate on order line items so it appears in emails,
@@ -318,7 +330,7 @@ class QuickShipD_Display {
 		$item_data[] = array(
 			'name'    => esc_html__( 'Est. Delivery', 'quickshipd' ),
 			'value'   => esc_html( $date_label ),
-			'display' => esc_html( $date_label ),
+			'display' => '<span class="quickshipd-item-date">' . esc_html( $date_label ) . '</span>',
 		);
 
 		return $item_data;
@@ -509,17 +521,79 @@ class QuickShipD_Display {
 	// -----------------------------------------------------------------------
 
 	/**
-	 * Output the delivery estimate in the order review table on checkout.
+	 * Output the delivery estimate in the cart totals or checkout order review table.
 	 *
 	 * @return void
 	 */
 	public function render_checkout(): void {
-		if ( ! WC()->cart ) {
+		$html = $this->checkout_html();
+		if ( '' !== $html ) {
+			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside build_html.
+			echo '<tr id="quickshipd-checkout-delivery"><td colspan="2">' . $html . '</td></tr>';
+		}
+	}
+
+	/**
+	 * Send the order estimate with the Store API cart, so the block cart and
+	 * checkout get a fresh one whenever the cart or shipping method changes.
+	 *
+	 * @return void
+	 */
+	public function register_block_data(): void {
+		if ( ! function_exists( 'woocommerce_store_api_register_endpoint_data' ) ) {
 			return;
+		}
+
+		woocommerce_store_api_register_endpoint_data(
+			array(
+				'endpoint'        => 'cart',
+				'namespace'       => 'quickshipd',
+				'data_callback'   => function () {
+					return array( 'html' => $this->checkout_html() );
+				},
+				'schema_callback' => static function () {
+					return array(
+						'html' => array(
+							'type'     => 'string',
+							'readonly' => true,
+						),
+					);
+				},
+			)
+		);
+	}
+
+	/**
+	 * Load the script that places the estimate in the block cart or checkout summary.
+	 *
+	 * @return void
+	 */
+	public function enqueue_block_summary(): void {
+		$suffix = ( defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG ) ? '' : '.min';
+
+		wp_enqueue_script(
+			'quickshipd-checkout-block',
+			QUICKSHIPD_URL . 'assets/js/checkout-block' . $suffix . '.js',
+			array( 'wp-data', 'wp-element', 'wp-plugins', 'wc-blocks-checkout' ),
+			QUICKSHIPD_VERSION,
+			true
+		);
+	}
+
+	/**
+	 * Delivery estimate for the whole cart, shared by classic and block checkout.
+	 *
+	 * @return string Escaped HTML, or '' if nothing should show.
+	 */
+	private function checkout_html(): string {
+		if ( ! WC()->cart ) {
+			return '';
 		}
 
 		$overrides  = $this->get_selected_shipping_method_overrides();
 		$max_result = null;
+		$countdown  = null;
+		$dates      = array();
 
 		foreach ( WC()->cart->get_cart() as $cart_item ) {
 			$product_id = isset( $cart_item['variation_id'] ) && $cart_item['variation_id']
@@ -533,6 +607,13 @@ class QuickShipD_Display {
 			$calc   = QuickShipD_Calculator::from_settings( $overrides, (int) $product_id );
 			$result = $calc->calculate();
 
+			if ( $result['show'] ) {
+				$dates[ self::format_date_label( $result ) ] = true;
+			}
+
+			// The earliest cutoff in the cart is the first one that can move a date.
+			$countdown = null === $countdown ? $result['countdown_seconds'] : min( $countdown, $result['countdown_seconds'] );
+
 			// Keep the latest max_date (worst-case delivery for the full order).
 			if ( null === $max_result || $result['max_date'] > $max_result['max_date'] ) {
 				$max_result = $result;
@@ -540,11 +621,19 @@ class QuickShipD_Display {
 		}
 
 		if ( null === $max_result ) {
-			return;
+			return '';
 		}
 
-		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-		echo '<tr id="quickshipd-checkout-delivery"><td colspan="2">' . self::build_html( $max_result, null, 'checkout' ) . '</td></tr>';
+		$max_result['countdown_seconds'] = $countdown;
+
+		$html = self::build_html( $max_result, null, 'checkout' );
+
+		// One shared date: the CSS hides the per-item lines that would repeat it.
+		if ( '' !== $html && 1 === count( $dates ) ) {
+			$html = '<span class="quickshipd-same-date" hidden></span>' . $html;
+		}
+
+		return $html;
 	}
 
 	// -----------------------------------------------------------------------
@@ -631,9 +720,9 @@ class QuickShipD_Display {
 		$html .= '<span class="quickshipd-date-text">' . esc_html( $date_label ) . '</span>';
 		$html .= '</div>';
 
-		// Countdown (product context only, and only if enabled and there are seconds left).
+		// Countdown (product and checkout only, and only if enabled and there are seconds left).
 		if (
-			'product' === $context &&
+			in_array( $context, array( 'product', 'checkout' ), true ) &&
 			'yes' === $opt( 'quickshipd_show_countdown', 'yes' ) &&
 			$result['countdown_seconds'] > 0
 		) {

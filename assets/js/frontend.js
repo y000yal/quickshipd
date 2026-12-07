@@ -35,7 +35,8 @@
 
 	function startCountdown() {
 		if (tickTimer) return;
-		if (document.querySelector('.quickshipd-countdown[data-seconds]')) {
+		// The block cart and checkout insert their countdown after load.
+		if (document.querySelector('.quickshipd-countdown[data-seconds], .wp-block-woocommerce-checkout, .wp-block-woocommerce-cart')) {
 			tickTimer = setInterval(tickAll, 1000);
 		}
 	}
@@ -117,6 +118,7 @@
 	// Clicking the already-selected rate re-renders nothing, so restore anything
 	// still showing a skeleton rather than leaving it spinning forever.
 	function showBlockSkeletons() {
+		if ( document.querySelector( '.quickshipd-same-date' ) ) return; // Per-item lines are hidden.
 		var els = document.querySelectorAll( '.wc-block-components-product-details__est-delivery' );
 		els.forEach( function ( el ) {
 			if ( el.querySelector( '.quickshipd-checkout-skeleton' ) ) return;
@@ -169,7 +171,13 @@
 				td.innerHTML = saved;
 			}
 			saved = null;
+			startCountdown(); // The refreshed row may be the first countdown on the page.
 		} );
+	}
+
+	// Classic cart replaces its totals over AJAX, possibly adding the first countdown.
+	function initClassicCart() {
+		if ( window.jQuery ) jQuery( document.body ).on( 'updated_cart_totals updated_wc_div', startCountdown );
 	}
 
 	function initCheckoutSkeleton() {
@@ -183,7 +191,7 @@
 
 	// -- Boot ---------------------------------------------------------------
 
-	function init() { startCountdown(); initVariation(); initCheckoutSkeleton(); }
+	function init() { startCountdown(); initVariation(); initCheckoutSkeleton(); initClassicCart(); }
 
 	document.readyState === 'loading'
 		? document.addEventListener('DOMContentLoaded', init)
