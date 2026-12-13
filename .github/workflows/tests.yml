@@ -33,6 +33,17 @@ jobs:
       - name: Lint JS
         run: for f in assets/js/*.js; do node --check "$f"; done
 
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          run_install: false
+
+      - name: Install build tools
+        run: pnpm install --frozen-lockfile
+
+      - name: CSS selectors survive the release build
+        run: node tests/test-css-build.js
+
   unit:
     name: Unit (PHP ${{ matrix.php }})
     runs-on: ubuntu-latest

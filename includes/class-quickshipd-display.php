@@ -68,6 +68,12 @@ class QuickShipD_Display {
 		// Checkout order review.
 		if ( 'yes' === get_option( 'quickshipd_show_checkout', 'yes' ) ) {
 			add_action( 'woocommerce_review_order_before_shipping', array( $this, 'render_checkout' ) );
+
+			// CartFlows collapses the order summary on phones, so repeat the estimate below its shipping section.
+			if ( defined( 'CARTFLOWS_VER' ) ) {
+				add_action( 'woocommerce_checkout_after_customer_details', array( $this, 'render_below_shipping' ), 11 );
+				add_filter( 'woocommerce_update_order_review_fragments', array( $this, 'below_shipping_fragment' ) );
+			}
 			add_action( 'woocommerce_blocks_enqueue_checkout_block_scripts_after', array( $this, 'enqueue_block_summary' ) );
 		}
 
@@ -531,6 +537,27 @@ class QuickShipD_Display {
 			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside build_html.
 			echo '<tr id="quickshipd-checkout-delivery"><td colspan="2">' . $html . '</td></tr>';
 		}
+	}
+
+	/**
+	 * Output the estimate below the shipping section, outside the order summary.
+	 *
+	 * @return void
+	 */
+	public function render_below_shipping(): void {
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside build_html.
+		echo '<div class="quickshipd-below-shipping">' . $this->checkout_html() . '</div>';
+	}
+
+	/**
+	 * Refresh that estimate when the shipping method or address changes.
+	 *
+	 * @param  array $fragments Checkout AJAX fragments.
+	 * @return array
+	 */
+	public function below_shipping_fragment( array $fragments ): array {
+		$fragments['.quickshipd-below-shipping'] = '<div class="quickshipd-below-shipping">' . $this->checkout_html() . '</div>';
+		return $fragments;
 	}
 
 	/**

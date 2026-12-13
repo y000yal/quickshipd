@@ -93,8 +93,20 @@
 body:has(.quickshipd-same-date) .wc-block-checkout .wc-block-components-product-details > :has(.quickshipd-item-date),
 body:has(.quickshipd-same-date) .wc-block-cart .wc-block-components-product-details > :has(.quickshipd-item-date),
 body:has(.quickshipd-same-date) .woocommerce-cart-form dl.variation dd:has(.quickshipd-item-date),
-body:has(.quickshipd-same-date) .woocommerce-cart-form dl.variation dt:has(+ dd .quickshipd-item-date),
+body:has(.quickshipd-same-date) .woocommerce-cart-form dl.variation dt:has(+ dd > p > .quickshipd-item-date),
 .woocommerce-checkout-review-order-table:has(.quickshipd-same-date) dl.variation dd:has(.quickshipd-item-date),
-.woocommerce-checkout-review-order-table:has(.quickshipd-same-date) dl.variation dt:has(+ dd .quickshipd-item-date) {
+.woocommerce-checkout-review-order-table:has(.quickshipd-same-date) dl.variation dt:has(+ dd > p > .quickshipd-item-date) {
 	display: none;
+}
+
+/* Phones only: wider screens already show the order summary. */
+.quickshipd-below-shipping {
+	display: none;
+}
+@media (max-width: 768px) {
+	.quickshipd-below-shipping {
+		display: block;
+		clear: both;
+		margin-bottom: 20px;
+	}
 }

@@ -152,25 +152,30 @@
 	}
 
 	function initClassicCheckoutSkeleton() {
-		// Classic checkout: jQuery update_checkout event. The row is looked up on
-		// every event because WooCommerce replaces #order_review wholesale.
+		// Classic checkout: jQuery update_checkout event. The targets are looked up
+		// on every event because WooCommerce replaces them wholesale.
 		if ( !window.jQuery ) return;
-		var saved = null;
+		var TARGETS = '#quickshipd-checkout-delivery td, .quickshipd-below-shipping';
+		var saved = [];
 
 		jQuery( document.body ).on( 'update_checkout', function () {
-			var td = document.querySelector( '#quickshipd-checkout-delivery td' );
-			if ( !td || td.querySelector( '.quickshipd-checkout-skeleton' ) ) return;
-			saved = td.innerHTML;
-			td.innerHTML = SKELETON_HTML;
+			document.querySelectorAll( TARGETS ).forEach( function ( el ) {
+				if ( !el.querySelector( '.quickshipd-delivery' ) ) return;
+				saved.push( { el: el, html: el.innerHTML } );
+				// Keep the marker, or the hidden per-item lines flash while loading.
+				var marker = el.querySelector( '.quickshipd-same-date' );
+				el.innerHTML = ( marker ? marker.outerHTML : '' ) + SKELETON_HTML;
+			} );
 		} );
 
-		// If the refresh failed, the row is never replaced. Put the estimate back.
+		// If the refresh failed, nothing replaces them. Put the estimates back.
 		jQuery( document.body ).on( 'updated_checkout checkout_error', function () {
-			var td = document.querySelector( '#quickshipd-checkout-delivery td' );
-			if ( td && null !== saved && td.querySelector( '.quickshipd-checkout-skeleton' ) ) {
-				td.innerHTML = saved;
-			}
-			saved = null;
+			saved.forEach( function ( item ) {
+				if ( item.el.isConnected && item.el.querySelector( '.quickshipd-checkout-skeleton' ) ) {
+					item.el.innerHTML = item.html;
+				}
+			} );
+			saved = [];
 			startCountdown(); // The refreshed row may be the first countdown on the page.
 		} );
 	}

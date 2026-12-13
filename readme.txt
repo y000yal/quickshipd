@@ -7,7 +7,7 @@ Requires PHP: 7.4
 Requires Plugins: woocommerce
 WC requires at least: 7.0.2
 WC tested up to: 10.9.4
-Stable tag: 1.0.10
+Stable tag: 1.0.11
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
  
@@ -278,6 +278,11 @@ The plugin uses WordPress's `date_i18n()` function, so day and month names are a
  
 == Changelog ==
  
+= 1.0.11  - 13/12/2026 =
+* Fix     - "Est. Delivery:" label left without a date in the classic cart and checkout.
+* Tweak   - CartFlows checkout on phones shows the delivery estimate and countdown below the shipping section.
+* Tweak   - Loading placeholder for that estimate while the shipping method or address updates.
+
 = 1.0.10  - 07/12/2026 =
 * Feature - Order countdown and delivery estimate in the cart and checkout summary, for both block and classic layouts.
 * Tweak   - Per-item delivery date is hidden in cart and checkout when every item shares the same date.
@@ -351,6 +356,9 @@ The plugin uses WordPress's `date_i18n()` function, so day and month names are a
  
 == Upgrade Notice ==
  
+= 1.0.11 =
+Fixes an empty "Est. Delivery:" label in cart and checkout, and shows the countdown outside the collapsed order summary on CartFlows mobile checkout.
+
 = 1.0.10 =
 Adds the order countdown to the cart and checkout, including block layouts. It follows your existing countdown, cart and checkout settings.
 
